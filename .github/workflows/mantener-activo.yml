@@ -1,7 +1,6 @@
 # Evita que Supabase (plan gratuito) pause el proyecto de prácticas por inactividad:
-# todos los días hace una lectura mínima de la base (función ping, que consulta la
-# tabla de intentos y devuelve solo un número) y una consulta al servicio de acceso.
-# Si falla, la corrida queda en rojo: revisar enseguida en Actions.
+# hace una consulta mínima todos los días (función ping, no lee ni escribe datos).
+# Mismo mecanismo que usa la plataforma del CFP 403.
 name: Mantener activo Supabase de prácticas
 
 on:
@@ -13,18 +12,11 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Lectura mínima a la base
+      - name: Consulta mínima a la base
         run: |
           CODIGO=$(curl -s -o respuesta.txt -w "%{http_code}" -X POST \
             "https://kejiwtpjixczomylnkzj.supabase.co/rest/v1/rpc/ping" \
             -H "apikey: sb_publishable_UHMTlgI0BP9vVDYBDm6AcA_x9K2ROZR" \
             -H "Content-Type: application/json" -d '{}')
-          echo "Base: $CODIGO $(cat respuesta.txt)"
-          test "$CODIGO" = "200"
-      - name: Consulta al servicio de acceso
-        run: |
-          CODIGO=$(curl -s -o salud.txt -w "%{http_code}" \
-            "https://kejiwtpjixczomylnkzj.supabase.co/auth/v1/health" \
-            -H "apikey: sb_publishable_UHMTlgI0BP9vVDYBDm6AcA_x9K2ROZR")
-          echo "Acceso: $CODIGO $(cat salud.txt)"
+          echo "Respuesta: $CODIGO $(cat respuesta.txt)"
           test "$CODIGO" = "200"
